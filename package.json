@@ -1,0 +1,64 @@
+{
+  "name": "eslint-plugin-cdk-ssm",
+  "version": "0.0.0",
+  "description": "ESLint rules that catch AWS Systems Manager (SSM) mistakes in AWS CDK code",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hideokamoto/eslint-plugin-cdk-ssm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hideokamoto/eslint-plugin-cdk-ssm/issues"
+  },
+  "homepage": "https://github.com/hideokamoto/eslint-plugin-cdk-ssm#readme",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "aws",
+    "aws-cdk",
+    "cdk",
+    "ssm",
+    "systems-manager"
+  ],
+  "author": "Hidetaka Okamoto <info@wp-kyoto.net> (https://wp-kyoto.net)",
+  "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "peerDependencies": {
+    "eslint": "^9.10.0 || ^10.0.0"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/estree": "^1.0.11",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
