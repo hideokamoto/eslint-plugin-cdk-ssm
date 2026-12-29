@@ -21,8 +21,14 @@ const UNKNOWN = '\0';
  * The strings in an array (or a single string), with `${...}` replaced by UNKNOWN.
  * An element whose value cannot be known is `undefined`.
  */
-function strings(sourceCode: SourceCode, node: AnyNode): (string | undefined)[] {
+function strings(
+  sourceCode: SourceCode,
+  node: AnyNode,
+  parents: ESTree.Node[] = [],
+): (string | undefined)[] {
   const value = resolve(sourceCode, node);
+  // An array that contains itself.
+  if (value && parents.includes(value)) return [undefined];
   if (value?.type === 'Literal' && typeof value.value === 'string') return [value.value];
   if (value?.type === 'TemplateLiteral') {
     return [value.quasis.map((quasi) => quasi.value.cooked ?? UNKNOWN).join(UNKNOWN)];
@@ -30,7 +36,8 @@ function strings(sourceCode: SourceCode, node: AnyNode): (string | undefined)[] 
   if (value?.type === 'ArrayExpression') {
     return value.elements.flatMap((element) => {
       if (!element) return [];
-      return strings(sourceCode, element.type === 'SpreadElement' ? element.argument : element);
+      const item = element.type === 'SpreadElement' ? element.argument : element;
+      return strings(sourceCode, item, [...parents, value]);
     });
   }
   return [undefined];
@@ -48,6 +55,7 @@ function mayCover(arn: string, type: ResourceType): boolean {
 function isAllow(statement: ESTree.ObjectExpression): boolean {
   const effect = findProperty(statement, 'effect');
   if (!effect) return true;
+  if (effect === 'unknown') return false;
   return effect.value.type === 'MemberExpression' && memberName(effect.value) === 'ALLOW';
 }
 
@@ -68,7 +76,8 @@ export default createRule(
         const statement = objectArgument(context.sourceCode, node, 0);
         const actions = statement && findProperty(statement, 'actions');
         const resources = statement && findProperty(statement, 'resources');
-        if (!actions || !resources || !isAllow(statement)) return;
+        if (!actions || actions === 'unknown' || !resources || resources === 'unknown') return;
+        if (!isAllow(statement)) return;
         if (!strings(context.sourceCode, actions.value).includes(ACTION)) return;
         const arns = strings(context.sourceCode, resources.value);
         const missing = RESOURCE_TYPES.filter(

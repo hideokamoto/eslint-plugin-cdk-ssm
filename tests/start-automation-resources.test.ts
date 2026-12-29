@@ -27,6 +27,12 @@ ruleTester.run('start-automation-resources', rule, {
     `${IAM} ${statement('arns')}`,
     `${IAM} ${statement(`[${DOCUMENT}, ...arns]`)}`,
     `${IAM} ${statement(`[${DOCUMENT}, \`arn:aws:ssm:\${r}:\${a}:\${resource}\`]`)}`,
+    `${IAM} const arns = [${DOCUMENT}]; arns.push(${EXECUTION}); ${statement('arns')}`,
+    `${IAM} new iam.PolicyStatement({ actions: ['ssm:StartAutomationExecution'], resources: [${DOCUMENT}], ...{ effect: iam.Effect.DENY } });`,
+    `${IAM} new iam.PolicyStatement({ actions: ['ssm:StartAutomationExecution'], resources: [${DOCUMENT}], ...{ resources: arns } });`,
+    // An array that contains itself.
+    `${IAM} const actions = ['ssm:StartAutomationExecution', ...actions]; new iam.PolicyStatement({ actions, resources: ['*'] });`,
+    `${IAM} const arns = [${DOCUMENT}, ...arns]; ${statement('arns')}`,
     // Another action, or not an IAM policy statement.
     `${IAM} new iam.PolicyStatement({ actions: ['ssm:SendCommand'], resources: [${DOCUMENT}] });`,
     `const o = { actions: ['ssm:StartAutomationExecution'], resources: [${DOCUMENT}] };`,

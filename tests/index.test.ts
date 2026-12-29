@@ -21,3 +21,8 @@ new ssm.CfnDocument(scope, 'Doc', { name: 'my-doc', content });`;
   );
   expect(messages.map((message) => message.ruleId)).toEqual(['cdk-ssm/document-update-method']);
 });
+
+it('can be combined with a config that registers the plugin itself', () => {
+  const configs = [{ plugins: { 'cdk-ssm': plugin } }, plugin.configs.recommended];
+  expect(() => new Linter().verify('', configs)).not.toThrow();
+});

@@ -31,6 +31,7 @@ new ssm.CfnDocument(this, 'Doc', { documentType: 'Command', content });
 ## Not reported
 
 - `updateMethod` has a value that is not visible in the file.
+- `updateMethod` is set after the document is created, such as `doc.updateMethod = 'NewVersion'`.
 - The properties include a spread (`...props`) and no `updateMethod`.
 
 ## Reference

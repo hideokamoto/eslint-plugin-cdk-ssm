@@ -1,5 +1,29 @@
-import { findProperty, hasUnknownProperties, isCdkClass, objectArgument, resolve } from '../ast.js';
+import type { Rule, SourceCode } from 'eslint';
+import {
+  findProperty,
+  isCdkClass,
+  isUndefined,
+  memberName,
+  membersOfStored,
+  objectArgument,
+  resolve,
+} from '../ast.js';
 import { createRule } from '../create-rule.js';
+
+/** `document.updateMethod = ...` or `document.addPropertyOverride('UpdateMethod', ...)`. */
+function isSetLater(sourceCode: SourceCode, document: Rule.Node): boolean {
+  return membersOfStored(sourceCode, document).some((member) => {
+    const { parent } = member;
+    if (memberName(member) === 'updateMethod') {
+      return parent.type === 'AssignmentExpression' && parent.left === member;
+    }
+    if (memberName(member) !== 'addPropertyOverride' || parent.type !== 'CallExpression') {
+      return false;
+    }
+    const [path] = parent.arguments;
+    return path?.type !== 'Literal' || path.value === 'UpdateMethod';
+  });
+}
 
 export default createRule(
   'document-update-method',
@@ -19,37 +43,31 @@ export default createRule(
       if (!isCdkClass(context.sourceCode, node.callee, 'ssm', 'CfnDocument')) return;
       const props = objectArgument(context.sourceCode, node, 2);
       const name = props && findProperty(props, 'name');
-      if (!props || !name) return;
-      if (name.value.type === 'Identifier' && name.value.name === 'undefined') return;
+      if (!props || !name || name === 'unknown') return;
+      if (isUndefined(context.sourceCode, name.value)) return;
 
       const updateMethod = findProperty(props, 'updateMethod');
-      if (!updateMethod) {
-        if (hasUnknownProperties(props)) return;
-        context.report({
-          node: name,
-          messageId: 'missing',
-          suggest: [
-            {
-              messageId: 'suggest',
-              fix: (fixer) => fixer.insertTextAfter(name, ", updateMethod: 'NewVersion'"),
-            },
-          ],
-        });
-        return;
+      if (updateMethod === 'unknown') return;
+      const isMissing = !updateMethod || isUndefined(context.sourceCode, updateMethod.value);
+      if (!isMissing) {
+        const value = resolve(context.sourceCode, updateMethod.value);
+        if (value?.type !== 'Literal' || value.value !== 'Replace') return;
       }
-      const value = resolve(context.sourceCode, updateMethod.value);
-      if (value?.type === 'Literal' && value.value === 'Replace') {
-        context.report({
-          node: updateMethod,
-          messageId: 'replace',
-          suggest: [
-            {
-              messageId: 'suggest',
-              fix: (fixer) => fixer.replaceText(updateMethod, "updateMethod: 'NewVersion'"),
-            },
-          ],
-        });
-      }
+      if (isSetLater(context.sourceCode, node)) return;
+
+      context.report({
+        node: updateMethod ?? name,
+        messageId: isMissing ? 'missing' : 'replace',
+        suggest: [
+          {
+            messageId: 'suggest',
+            fix: (fixer) =>
+              updateMethod
+                ? fixer.replaceText(updateMethod, "updateMethod: 'NewVersion'")
+                : fixer.insertTextAfter(name, ", updateMethod: 'NewVersion'"),
+          },
+        ],
+      });
     },
   }),
 );

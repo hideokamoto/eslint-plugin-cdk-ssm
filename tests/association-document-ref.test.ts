@@ -14,6 +14,11 @@ ruleTester.run('association-document-ref', rule, {
     // The dependency is explicit.
     `${DOC} const a = new ssm.CfnAssociation(this, 'A', { name: doc.name }); a.addDependency(doc);`,
     `${DOC} const a = new ssm.CfnAssociation(this, 'A', { name: doc.name }); a.node.addDependency(doc);`,
+    `${DOC} const a = new ssm.CfnAssociation(this, 'A', { name: doc.name }); a.addDependency(getDocument());`,
+    `${SSM} class S { constructor() { this.doc = new ssm.CfnDocument(this, 'D', {}); this.a = new ssm.CfnAssociation(this, 'A', { name: this.doc.name! }); this.a.addDependency(this.doc); } }`,
+    // The name may be overwritten.
+    `${DOC} new ssm.CfnAssociation(this, 'A', { name: doc.name, ...other });`,
+    `${DOC} const props = { name: doc.name }; props.name = doc.ref; new ssm.CfnAssociation(this, 'A', props);`,
     // `this` of a nested class is another object.
     `${SSM} class S { constructor() { class T { constructor() { this.doc = new ssm.CfnDocument(this, 'D', {}); } } new ssm.CfnAssociation(this, 'A', { name: this.doc.name }); } }`,
   ],
@@ -22,6 +27,9 @@ ruleTester.run('association-document-ref', rule, {
     `${DOC} new ssm.CfnAssociation(this, 'A', { name: doc.name! });`,
     `${DOC} new ssm.CfnAssociation(this, 'A', { name: doc.name as string });`,
     `${DOC} const a = new ssm.CfnAssociation(this, 'A', { name: doc.name }); a.addPropertyOverride('X', 1);`,
+    `${DOC} const other = new ssm.CfnDocument(this, 'O', {}); const a = new ssm.CfnAssociation(this, 'A', { name: doc.name }); a.addDependency(other);`,
+    `${DOC} new ssm.CfnAssociation(this, 'A', { ...common, name: doc.name });`,
+    `${DOC} new ssm.CfnAssociation(this, 'A', { name: (doc as ssm.CfnDocument).name });`,
     `${SSM} class S { constructor() { this.doc = new ssm.CfnDocument(this, 'D', {}); new ssm.CfnAssociation(this, 'A', { name: this.doc.name! }); } }`,
     `${SSM} class S { doc = new ssm.CfnDocument(this, 'D', {}); m() { new ssm.CfnAssociation(this, 'A', { name: this.doc.name }); } }`,
     "import { CfnAssociation, CfnDocument } from 'aws-cdk-lib/aws-ssm'; const doc = new CfnDocument(this, 'D', {}); new CfnAssociation(this, 'A', { name: doc.name });",
@@ -33,7 +41,7 @@ ruleTester.run('association-document-ref', rule, {
         suggestions: [
           {
             messageId: 'suggest',
-            output: code.replace(/doc\.name(!| as string)?/, 'doc.ref'),
+            output: code.replace(/(doc|\))\.name(!| as string)?/, '$1.ref'),
           },
         ],
       },

@@ -12,7 +12,7 @@ Each rule comes from a deployment or a run that failed in a real project. They a
 
 ## Usage
 
-Requires ESLint 9 or 10 with a flat config, and a parser that reads TypeScript.
+Requires ESLint 9.10 or later with a flat config, and a parser that reads TypeScript.
 
 ```sh
 npm install --save-dev eslint eslint-plugin-cdk-ssm @typescript-eslint/parser typescript
@@ -36,7 +36,7 @@ export default [
 
 ## What the rules do not see
 
-The rules read one file at a time. They follow imports from `aws-cdk-lib` and `const` values in the same file. When a value comes from somewhere else, such as a function argument or another file, they report nothing.
+The rules read one file at a time. They follow imports from `aws-cdk-lib` and `const` values in the same file. When a value comes from somewhere else, such as a function argument or another file, they report nothing. The same goes for an object that a spread or a later assignment may change.
 
 ## Related tools
 

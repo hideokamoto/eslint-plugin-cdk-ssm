@@ -9,24 +9,21 @@ const rules = {
   'start-automation-resources': startAutomationResources,
 };
 
-const base = {
+const plugin = {
   meta: { name: 'eslint-plugin-cdk-ssm', namespace: 'cdk-ssm' },
   rules,
+  configs: {} as { recommended: Linter.Config },
 } satisfies ESLint.Plugin;
 
-const recommended: Linter.Config = {
+// The config must hold the exported object itself: ESLint rejects two objects for one namespace.
+plugin.configs.recommended = {
   name: 'cdk-ssm/recommended',
-  plugins: { 'cdk-ssm': base },
+  plugins: { 'cdk-ssm': plugin },
   rules: {
     'cdk-ssm/association-document-ref': 'error',
     'cdk-ssm/document-update-method': 'error',
     'cdk-ssm/start-automation-resources': 'error',
   },
-};
-
-const plugin: typeof base & { configs: { recommended: Linter.Config } } = {
-  ...base,
-  configs: { recommended },
 };
 
 export default plugin;
