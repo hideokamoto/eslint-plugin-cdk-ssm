@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-cdk-ssm",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ESLint rules that catch AWS Systems Manager (SSM) mistakes in AWS CDK code",
   "type": "module",
   "exports": {
