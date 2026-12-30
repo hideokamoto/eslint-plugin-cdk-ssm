@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>hideokamoto/renovate-config"]
+  "extends": ["github>hideokamoto/renovate-config"],
+  "packageRules": [
+    {
+      "description": "Tests run against the lowest ESLint version in peerDependencies",
+      "matchDepNames": ["eslint-minimum"],
+      "enabled": false
+    }
+  ]
 }
