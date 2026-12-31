@@ -43,7 +43,7 @@
   "author": "Hidetaka Okamoto <info@wp-kyoto.net> (https://wp-kyoto.net)",
   "license": "MIT",
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "peerDependencies": {
     "eslint": "^9.10.0 || ^10.0.0"
